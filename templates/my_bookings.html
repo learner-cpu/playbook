@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My bookings{% endblock %}
+{% block content %}
+<section class="narrow wide-list">
+  <h1>My bookings</h1>
+  {% for b in bookings %}
+    <article class="card">
+      <header><b>{{ b.date|date:"D j M Y" }}</b><span class="badge {{ b.status }}">{{ b.get_status_display }}</span></header>
+      <p class="muted">{{ b.slot_list|length }} hour{{ b.slot_list|length|pluralize }} · ₹{{ b.total|floatformat:"-2" }} · {{ b.short_ref }}</p>
+      <ul class="chips">{% for s in b.slot_list %}<li>{{ s.station.name }} {{ s.start|date:"g A" }}</li>{% endfor %}</ul>
+      <p class="actions">
+        {% if b.status == 'confirmed' or b.status == 'needs_refund' %}<a class="ghost" href="{% url 'ticket' b.ref %}">View ticket</a>{% endif %}
+        {% if b.status == 'held' %}<a class="ghost" href="{% url 'summary' b.ref %}">Finish booking</a>{% endif %}
+        {% if b.can_cancel %}
+          <form method="post" action="{% url 'cancel' b.ref %}" class="inline" onsubmit="return confirm('Cancel this booking and get a refund?')">{% csrf_token %}<button class="link danger">Cancel</button></form>
+        {% elif b.status == 'confirmed' %}<span class="muted">Cancellation closes {{ cancel_hours }} hours before the first slot.</span>{% endif %}
+        {% if b.status == 'cancelled' %}<span class="muted">Refund ₹{{ b.refund_amount|floatformat:"-2" }}: {% if b.refunded %}sent{% else %}being processed{% endif %}</span>{% endif %}
+      </p>
+    </article>
+  {% empty %}
+    <p class="empty">No bookings yet. <a href="{% url 'home' %}">Pick a station</a>.</p>
+  {% endfor %}
+</section>
+{% endblock %}

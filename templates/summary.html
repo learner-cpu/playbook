@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Your hold{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Your slots are held</h1>
+  <p class="timer" data-deadline="{{ booking.hold_expires_at|date:'c' }}">Held for <b data-left>{{ booking.seconds_left }}</b> s. Pay before it runs out or the slots go back on the grid.</p>
+  <ul class="lines">
+    {% for s in slots %}
+      <li><span><b>{{ s.station.name }}</b> {{ s.start|date:"D j M, g A" }}</span><span>₹{{ s.price|floatformat:"-2" }}</span></li>
+    {% endfor %}
+  </ul>
+  <dl class="totals">
+    <div><dt>Subtotal</dt><dd>₹{{ booking.subtotal|floatformat:"-2" }}</dd></div>
+    {% if booking.offer %}<div><dt>{{ booking.offer.code }}</dt><dd>−₹{{ booking.discount|floatformat:"-2" }}</dd></div>{% endif %}
+    <div class="grand"><dt>Total</dt><dd>₹{{ booking.total|floatformat:"-2" }}</dd></div>
+  </dl>
+  <form method="post" action="{% url 'offer' booking.ref %}" class="code">
+    {% csrf_token %}
+    {% if booking.offer %}
+      <input type="hidden" name="remove" value="1"><button class="ghost">Remove {{ booking.offer.code }}</button>
+    {% else %}
+      <label>Offer code <input name="code" autocomplete="off" placeholder="WELCOME10"></label><button class="ghost">Apply</button>
+    {% endif %}
+  </form>
+  <a class="cta wide" href="{% url 'pay' booking.ref %}">Pay ₹{{ booking.total|floatformat:"-2" }}</a>
+</section>
+{% endblock %}

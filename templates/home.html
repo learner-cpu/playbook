@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Pick your station</h1>
+  <p>Every tile is one hour on one machine. Tap the open ones, then hold them for {{ max_slots }} hours or fewer.</p>
+  <div class="days" role="tablist" aria-label="Choose a day">
+    {% for t in tabs %}
+      <a role="tab" href="?date={{ t|date:'Y-m-d' }}" {% if t == day %}aria-selected="true"{% endif %}>
+        <b>{% if t == today %}Today{% else %}{{ t|date:"D" }}{% endif %}</b><span>{{ t|date:"j M" }}</span>
+      </a>
+    {% endfor %}
+  </div>
+  <ul class="legend" aria-hidden="true">
+    <li><i class="slot-key free"></i>Open</li>
+    <li><i class="slot-key sel"></i>Selected</li>
+    <li><i class="slot-key taken"></i>Booked</li>
+    <li><i class="slot-key mine"></i>Your booking</li>
+  </ul>
+</section>
+
+<form id="holdForm" method="post" action="{% url 'hold' %}">
+  {% csrf_token %}
+  <input type="hidden" name="date" value="{{ day|date:'Y-m-d' }}">
+  <div class="grid-wrap" data-grid data-api="{% url 'availability' %}" data-date="{{ day|date:'Y-m-d' }}" data-max="{{ max_slots }}">
+    <div class="grid" style="--cols: {{ hours|length }}">
+      <div class="g-head"><span class="g-corner">Station</span>{% for h in hours %}<span class="g-hour">{{ h.label }}</span>{% endfor %}</div>
+      {% for z in zones %}
+        <div class="g-zone"><strong>{{ z.zone.name }}</strong><span>{{ z.zone.blurb }}</span></div>
+        {% for row in z.rows %}
+          <div class="g-row">
+            <div class="g-station"><b>{{ row.station.name }}</b><small>₹{{ row.station.hourly_rate|floatformat:"-2" }}/hr{% if row.station.specs %} · {{ row.station.specs }}{% endif %}</small></div>
+            {% for c in row.cells %}
+              <button type="button" class="slot" data-key="{{ c.key }}" data-state="{{ c.state }}" data-price="{{ row.station.hourly_rate }}"
+                {% if c.state != 'free' %}disabled{% endif %}
+                aria-label="{{ row.station.name }}, {{ c.hour }}:00, {{ c.state }}"></button>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      {% empty %}
+        <p class="empty">No stations are set up yet. Run <code>python manage.py seed_demo</code> or add stations in the admin.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="bar" data-bar hidden>
+    <div><b data-count>0</b> hours selected<span class="muted"> · </span><b>₹<span data-total>0</span></b></div>
+    <div>
+      <button type="button" class="ghost" data-clear>Clear</button>
+      <button class="cta" type="submit">Hold these slots</button>
+    </div>
+  </div>
+</form>
+
+<section class="split">
+  <div>
+    <h2>On the machines</h2>
+    {% for platform, items in games.items %}
+      <h3>{{ platform }}</h3>
+      <ul class="games">{% for g in items %}<li><b>{{ g.title }}</b><span>{{ g.genre }} · {{ g.players }} player{% if g.players != "1" %}s{% endif %}</span></li>{% endfor %}</ul>
+    {% empty %}<p class="muted">The game list is empty. Add games in the admin.</p>{% endfor %}
+  </div>
+  <div>
+    <h2>Offer codes</h2>
+    {% for o in offers %}<p class="offer"><b>{{ o.code }}</b>{{ o.description }}</p>{% empty %}<p class="muted">No offers running right now.</p>{% endfor %}
+    <p class="muted">Enter a code on the booking summary, before you pay.</p>
+  </div>
+</section>
+{% endblock %}

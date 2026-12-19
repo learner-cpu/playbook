@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<section class="dash">
+  <h1>Dashboard</h1>
+  <form method="get" class="range">
+    <label>From <input type="date" name="start" value="{{ start|date:'Y-m-d' }}"></label>
+    <label>To <input type="date" name="end" value="{{ end|date:'Y-m-d' }}"></label>
+    <button class="ghost">Update</button>
+    <a class="ghost" href="{% url 'dashboard_export' %}?start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}">Download CSV</a>
+  </form>
+  <div class="kpis">
+    <div><span>Revenue</span><b>₹{{ d.revenue|floatformat:"-2" }}</b></div>
+    <div><span>Bookings</span><b>{{ d.bookings }}</b></div>
+    <div><span>Hours sold</span><b>{{ d.slots_sold }}</b></div>
+    <div><span>Utilisation</span><b>{{ d.utilisation }}%</b></div>
+    <div><span>Avg booking</span><b>₹{{ d.avg_booking }}</b></div>
+    <div><span>Checked in</span><b>{{ d.checked_in }}</b></div>
+    <div class="{% if d.refunds_due %}alert{% endif %}"><span>Refunds due</span><b>{{ d.refunds_due }}{% if d.refunds_due %} · ₹{{ d.refunds_due_amount|floatformat:"-2" }}{% endif %}</b></div>
+  </div>
+  <div class="cols">
+    <div><h2>Revenue by day</h2>
+      {% for r in d.by_day %}<p class="bar-row"><span>{{ r.date|date:"D j M" }}</span><i style="width:{{ r.pct }}%"></i><em>₹{{ r.revenue|floatformat:"-2" }} · {{ r.bookings }}</em></p>{% empty %}<p class="muted">No confirmed bookings in this range.</p>{% endfor %}
+    </div>
+    <div><h2>Busiest hours</h2>
+      {% for h in d.peak_hours %}<p class="bar-row"><span>{{ h.label }}</span><i style="width:{{ h.pct }}%"></i><em>{{ h.n }}</em></p>{% endfor %}
+    </div>
+    <div><h2>Top stations</h2>
+      {% for s in d.by_station %}<p class="bar-row"><span>{{ s.station__name }}</span><i style="width:{{ s.pct }}%"></i><em>{{ s.slots }} h · ₹{{ s.revenue|floatformat:"-2" }}</em></p>{% empty %}<p class="muted">Nothing yet.</p>{% endfor %}
+    </div>
+    <div><h2>By zone</h2>
+      <table>{% for z in d.by_zone %}<tr><td>{{ z.station__zone__name }}</td><td>{{ z.slots }} h</td><td>₹{{ z.revenue|floatformat:"-2" }}</td></tr>{% empty %}<tr><td class="muted">Nothing yet.</td></tr>{% endfor %}</table>
+      <h2>Offers used</h2>
+      <table>{% for o in d.offers %}<tr><td>{{ o.offer__code }}</td><td>{{ o.uses }} use{{ o.uses|pluralize }}</td><td>−₹{{ o.given|floatformat:"-2" }}</td></tr>{% empty %}<tr><td class="muted">None in this range.</td></tr>{% endfor %}</table>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Counter check-in{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1>Counter check-in</h1>
+  <p class="muted">Scan the guest's QR with a USB scanner (it types the code) or paste the code below.</p>
+  <form method="post" class="code">{% csrf_token %}
+    <label>Booking code <input name="ref" autofocus autocomplete="off" required></label><button class="cta">Check in</button>
+  </form>
+  {% if result %}
+    <article class="card">
+      <header><b>{{ result.user.username }}</b><span class="badge confirmed">Checked in</span></header>
+      <ul class="lines">{% for s in slots %}<li><span><b>{{ s.station.name }}</b> {{ s.start|date:"g A" }}</span></li>{% endfor %}</ul>
+    </article>
+  {% endif %}
+</section>
+{% endblock %}

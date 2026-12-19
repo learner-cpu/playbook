@@ -1,0 +1,7 @@
+Django>=5.0,<6.0
+psycopg[binary]>=3.1
+gunicorn>=22.0
+whitenoise>=6.6
+qrcode[pil]>=7.4
+razorpay>=1.4
+setuptools<81

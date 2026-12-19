@@ -1,0 +1,40 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Book a station{% endblock %} · {{ CAFE_NAME }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'booking/app.css' %}">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="{% url 'home' %}">PlayBook</a>
+  <nav>
+    <a href="{% url 'home' %}">Book</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'my_bookings' %}">My bookings</a>
+      {% if user.is_staff %}
+        <a href="{% url 'checkin' %}">Check-in</a>
+        <a href="{% url 'dashboard' %}">Dashboard</a>
+        <a href="{% url 'admin:index' %}">Admin</a>
+      {% endif %}
+      <form method="post" action="{% url 'logout' %}" class="inline">{% csrf_token %}<button class="link">Log out ({{ user.username }})</button></form>
+    {% else %}
+      <a href="{% url 'login' %}">Log in</a>
+      <a class="pill" href="{% url 'register' %}">Sign up</a>
+    {% endif %}
+  </nav>
+</header>
+{% if messages %}
+<div class="messages" role="status">
+  {% for m in messages %}<p class="msg {{ m.tags }}">{{ m }}</p>{% endfor %}
+</div>
+{% endif %}
+<main>{% block content %}{% endblock %}</main>
+<footer class="foot"><span>{{ CAFE_NAME }}</span><span>Slots are one hour each. Arrive 5 minutes early and show your QR at the counter.</span></footer>
+<script src="{% static 'booking/app.js' %}" defer></script>
+</body>
+</html>

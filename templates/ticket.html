@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Ticket {{ booking.short_ref }}{% endblock %}
+{% block content %}
+<section class="narrow ticket">
+  <h1>{% if booking.status == 'confirmed' %}You're booked{% else %}Booking {{ booking.get_status_display|lower }}{% endif %}</h1>
+  {% if booking.status == 'confirmed' %}
+    <img class="qr" src="{% url 'ticket_qr' booking.ref %}" width="220" height="220" alt="QR code for booking {{ booking.short_ref }}">
+    <p class="ref">{{ booking.short_ref }}</p>
+    <p class="muted">Show this at the counter. {% if booking.checked_in_at %}Checked in at {{ booking.checked_in_at|date:"g:i A" }}.{% endif %}</p>
+  {% elif booking.status == 'needs_refund' %}
+    <p class="note">Your payment arrived after the hold ended and the slots were taken. You'll be refunded ₹{{ booking.refund_amount|floatformat:"-2" }} in full.</p>
+  {% endif %}
+  <ul class="lines">{% for s in slots %}<li><span><b>{{ s.station.name }}</b> {{ s.start|date:"D j M, g A" }}</span><span>₹{{ s.price|floatformat:"-2" }}</span></li>{% endfor %}</ul>
+  <dl class="totals"><div class="grand"><dt>Paid</dt><dd>₹{{ booking.total|floatformat:"-2" }}</dd></div></dl>
+  <p><a href="{% url 'my_bookings' %}">All my bookings</a></p>
+</section>
+{% endblock %}
